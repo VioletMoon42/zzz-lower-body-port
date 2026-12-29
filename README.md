@@ -1,152 +1,220 @@
 # zzz-lower-body-port
 
-**Zenless Zone Zero (ZZZ) `Skn_Pelvis` 신형 골격 하체(골반·고간·엉덩이·허벅지) 바디/의상 이식용 독립 AI 스킬 & 읽기 전용 NumPy 버퍼 감사기**
+**젠레스 존 제로(ZZZ) 신형 골격(`Skn_Pelvis` 계열) 캐릭터에 하체 바디·밀착 의상을 이식할 때 쓰는 AI 스킬, 읽기 전용 버퍼 감사기, 분석 노트**
 
-> **투명성 선고지**: 본 패키지는 비공식 팬 분석 자료이며 **Kanou Sakura(狩野樱) 및 HoYoverse와 무관하고 제휴·감수·승인을 받지 않았습니다.** 게임 원본 파일 및 모드 에셋(`.buf`, `.ib`, `.dds`, `.blend`, `.glb` 등)을 **0% 미포함**하며, 분석과 문서 정리에는 AI를 함께 활용했습니다. 원작 16종 중 8종은 공간 역매핑 추정치이며, 모든 문서는 **"원작 관찰값"**과 **"공식 순정 메시 1종 반사실 실험 기반 권장안"**을 분리해 서술합니다.
+공격할 때 고간이 패이거나, 골반 보조본을 지웠더니 엉덩이가 납작해지거나, 외곽선에 검은 얼룩이 생기는 문제를 다룹니다.
 
-ZZZ 공식 모션 **11캐릭터 325클립(0.05초 전수 SVD)**, 공식 바닐라 **17종**, 그리고 Kanou Sakura(狩野樱) 원작 **16종(2,036,084 정점)**의 비영리 정량 분석에서 도출된 하체 리깅·버텍스 컬러·경계 마감 규칙을, **외부 의존성 최소(Python 3.10+ & NumPy 전용) · 게임/모드 에셋 0%**의 독립 공개 패키지로 구성했습니다.
+[웹에서 보기](https://violetmoon42.github.io/zzz-lower-body-port/) · [ZIP 받기](https://github.com/VioletMoon42/zzz-lower-body-port/archive/refs/heads/main.zip) · [전체 분석 노트](KANOU_ZZZ_LOWER_BODY_GUIDE.md) · [웹 채팅용 프롬프트](AI_PROMPT_GUIDE.md) · [English](#english)
 
-
-## 웹 보기 & 상세 분석 노트
-
-- **웹 요약 페이지 (GitHub Pages)**: [https://violetmoon42.github.io/zzz-lower-body-port/](https://violetmoon42.github.io/zzz-lower-body-port/)
-- **전체 상세 분석 노트**: [KANOU_ZZZ_LOWER_BODY_GUIDE.md](KANOU_ZZZ_LOWER_BODY_GUIDE.md)
-- **핵심 시각화 차트 4종**:
-  - [차트 1 — ZZZ 11캐릭터·325클립 골반 본 SVD & 원작 16종 생존율](charts/fig_pr01_kanou_svd_and_survival.png)
-  - [차트 2 — 하체 9구역 웨이트·엣지 L1·COLOR.RGBA·파츠 경계](charts/fig_pr02_kanou_weight_vcolor_clean.png)
-  - [차트 3 — Kanou ZZZ 15종 vs ZZZ 바닐라 순정 13종 3D 실루엣](charts/fig_pr03_kanou_zzz_silhouette.png)
-  - [차트 4 — ZZZ 하체 웨이트·버텍스 컬러·파츠 경계 4단계 요약](charts/fig_pr04_anatomy_blueprint.png)
-
-![ZZZ 하체 웨이트·버텍스 컬러·파츠 경계 4단계 요약](charts/fig_pr04_anatomy_blueprint.png)
+> **먼저 읽어 주세요**
+> - 비공식 팬 분석입니다. **Kanou Sakura(狩野樱, 팬스좌)·HoYoverse와 무관하며 제휴·감수·승인을 받지 않았습니다.**
+> - 게임 파일과 모드 에셋(`.buf`, `.ib`, `.dds`, `.blend`, `.glb` 등)은 들어 있지 않습니다.
+> - 분석과 문서 정리에 AI를 함께 썼습니다. 원작 16종 중 8종은 본 이름을 직접 대조했고, 나머지 8종은 위치로 역추적한 추정치입니다.
+> - 문서에서는 **관찰**(원작·공식 파일 실측), **실험**(공식 레미엘 순정 메시 1종 비교), **권장**(이를 바탕으로 한 제안)을 구분합니다.
 
 ---
 
-## 이 스킬이 해결하는 4대 문제
+## 바로 쓰기
 
-| 인게임 증상 | 관찰된 원인 (실측 정리) | 본 스킬의 해법 |
-|---|---|---|
-| **① 공격 시 고간 앞 눌림 · 회음부 함몰** | `Skn_Pelvis` 신형 골격의 `Skn_*_Pelvis_FixN`(**상시 `0.059×`, `det ≈ 0.0035`**) 및 `Skn_*_Pelvis_01`(**최소 `0.0156×`**) 비등방 축 압축 본 영향 *(실제 깊은 눌림은 `Basic`/`Dash attack`에서 발생; `Run`/`Sprint` 피부 눌림은 미미)* | `FixN` 및 `Pelvis_01`만 선별적으로 **`Bip001 Pelvis`에 이관**해 후보 A(원본) vs 후보 B(이관) 비교 *(Yidhari `Pelvis_Fix`는 압축 미확인 별도 본 `WARN`)* |
-| **② 엉덩이 납작화 · 전투 시 높이 붕괴** | 골반 보조본 일괄 삭제(`Pelvis_04` 소실) 후 남은 슬롯 재정규화(일상 후면 돌출 손실 **1.93배 악화**) 또는 `Spine(0+1+2)` 하체 과침투 | **`Skn_*_Pelvis_04` · `Skn_*_RouTui` · `Skn_*_Thigh_Shake` 100% 보존** + `Spine(0+1+2)` 하체 격리 |
-| **③ 외곽선 Z-관통 검은 얼룩 · 음영 평탄화** | 고밀도 메시의 `COLOR.G = 255` 잔존(백페이스 Z-바이어스 과팽창), 바디 `COLOR.B` Bit 5 **`(B & 0x20) != 0`**(음영 평탄화), `TEXCOORD1` 미갱신 | **`COLOR.G = 127~128`** 영점 고정 + **`B = 0, A = 0`** + 불투명 하체 **`R = 89~102`**(대표 `102`/`90`), 망사·파이핑·언더레이어만 **`R = 0`** + `TEXCOORD1` 재베이크 |
-| **④ 파츠 경계 벌어짐 · 스타킹 단차 왜곡** | 경계 정점 웨이트 `L1 > 0` 미용접 또는 모든 경계 노멀을 일괄 스무딩/하드엣지 처리 | **파츠 경계 3분류** (연속 피부 / 단차 `30~56°`+`TC1` 공통 스무스 노멀 용접 / 2중 메시 `1.8~2.1mm`) |
-
----
-
-## 적용 범위 (Scope)
-
-| 구분 | 대상 |
+| 내 상황 | 할 일 |
 |---|---|
-| **✅ 적용 대상** | **ZZZ `Skn_Pelvis` 계열 신형 골격(`skn_pelvis_modern`)** (`Skn_*_Pelvis_01~04`, `FixN`, `RouTui`, `Thigh_Shake` 보유 — `1.5 아스트라`·`1.6 트리거`·`1.7 비비안` 포함, **출시 버전이 아니라 본 이름으로 판별**) 캐릭터의 **하체 피부 및 밀착/타이트 의상** (바디수트, 스타킹, 쇼츠, 하이레그 등) |
-| **❌ 제외 대상** | • **`Pelvis_L/R` 계열 구형 골격(`legacy_pelvis_lr`)** (`Pelvis_L/R` 캐릭터별 `0.73~1.00×`, `Thigh_fix*` `1.000×` 무압축 — `Skn_Pelvis` 규칙 적용 금지)<br>• **치마·코트·망토·리본** 등 `Cloth_Physics` 물리 천 정점<br>• **얼굴(`Face`) · 헤어(`Hair`) · 무기(`Weapon`)** (`COLOR.RGBA` 의미가 바디와 완전히 다름)<br>• **타 게임(WWMI 등)** 버퍼 (ZZZ 외 타 게임은 골격·셰이더 규격이 달라 본 스킬 적용 제외) |
+| Claude Code, Codex, Antigravity, Cursor 등을 쓴다 | [A. 스킬 폴더에 넣기](#a-코딩-에이전트에-스킬로-넣기) |
+| ChatGPT, Claude, Gemini 웹 채팅만 쓴다 | [B. 지시문 복사해 붙여넣기](#b-웹-채팅-ai에-붙여넣기) |
+| AI 없이 버퍼만 검사하고 싶다 | [C. 감사기 실행](#c-감사기만-실행) |
 
----
+### A. 코딩 에이전트에 스킬로 넣기
 
-## 읽기 전 ZZZ 사전지식 (블렌더 사용자 기준)
-
-> 블렌더 기본 기능(Weight Paint, Data Transfer, Vertex Groups, Color Attributes, 노멀, 익스포트)은 이미 알고 있다고 가정하고, ZZZ·ZZMI 고유 구조 4가지만 정리합니다.
-
-1. **ZZMI 버텍스 그룹이 숫자(`0, 1, 2...`)로만 뜨는 이유 + 30초 식별표**:
-   - ZZMI `.buf`에는 본 이름이 아니라 정수 `BLENDINDICES`만 저장되어 블렌더 버텍스 그룹이 숫자로 뜨며 캐릭터·컴포넌트(`Body`/`Legs`)마다 번호가 다릅니다. 본 패키지의 본 이름(`Bip001_Pelvis`, `Skn_L_Pelvis_01/04`, `Skn_L_RouTui`)은 Unity 원본 FBX·모션 GLB의 실제 엔진 이름입니다.
-   - **이름표(`palette_to_bone.json`) 없이 Weight Paint로 30초 식별**:
-     - 골반 전체 + 고간 정중앙 + 힙골을 좌우 대칭으로 크게 감싸는 번호 → **`Bip001_Pelvis`** (이관받을 코어)
-     - 고간 정면~서혜부 한쪽에만 작게 칠해진 좌/우 쌍 → **`Skn_L/R_Pelvis_01`** (A/B 이관 대상)
-     - 엉덩이 볼 정중앙 한쪽에 둥글게 칠해진 좌/우 쌍 → **`Skn_L/R_Pelvis_04`** (절대 삭제 금지 볼륨 본)
-     - 엉밑선~허벅지 뒤쪽을 잡는 좌/우 쌍 → **`Skn_L/R_RouTui`** (보존)
-     - 허벅지 전체를 길게 잡는 큰 좌/우 쌍 → **`Bip001_L/R_Thigh` / `Skn_L/R_Thigh_Twist`**
-   - 이름표 없을 때 무팔레트 추정 보조 명령: `python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups`
-2. **`Skn_Pelvis` 신형 vs `Pelvis_L/R` 구형 & `min_sv` 한 줄 풀이**:
-   - 출시 버전이 아니라 **본 이름**으로 구분합니다(`1.5 아스트라`·`1.6 트리거`·`1.7 비비안`도 신형 `Skn_Pelvis`).
-   - `min_sv`는 동작 중 그 뼈가 메시를 가장 심하게 짓누르는 방향의 최소 스케일 배율(`1.0` = 축소 없음, `0.05` = 95% 납작하게 축소; 단, 다른 축의 팽창·회전 및 정점 웨이트 배합은 별도)입니다.
-3. **ZZZ 셰이더 `COLOR.RGBA` 4채널과 `TEXCOORD1` (+ Blender 감마 함정)**:
-   - `R`=외곽선 두께(`0` 차단, 불투명 하체 `89~102`), `G`=외곽선 Z-바이어스(`127~128` 영점, `255` 얼룩 위험), `B`=특수 음영 비트마스크(Bit 5 `(B & 0x20) != 0` 주의, 하체 `0`), `A`=보조(`0`), `TEXCOORD1`=탄젠트 공간 외곽선 스무스 노멀(`Ns`).
-   - Blender Color Attribute의 `BYTE_COLOR`/`FLOAT_COLOR` 및 `POINT`/`CORNER` 감마 변환으로 `0.5(128)`이 `188`·`54`로 틀어지는 경우가 잦으므로 익스포트 후 원시 `uint8` 바이트를 확인해야 합니다.
-4. **투명성 선고지**: 비공식 팬 분석(Kanou Sakura·HoYoverse 무관/비제휴), 에셋 0%, AI 활용, 16종 중 8종 공간 역매핑, 관찰값과 공식 메시 1종 반사실 실험 권장안 분리.
-
----
-
-## 도구별 1분 사용법
-
-### ① AI 코딩 에이전트 스킬 설치 (Claude Code / Codex / Antigravity 등)
-이 폴더(`zzz-lower-body-port/`) 전체를 사용 중인 에이전트의 스킬 디렉토리에 복사합니다.
-
-```text
-# 예시 (사용 환경의 스킬 경로에 맞게 배치)
-<your-agent-skills-dir>/zzz-lower-body-port/
-  ├── SKILL.md
-  ├── references/svd-bone-map-and-recipes.md
-  ├── scripts/audit_lower_body.py
-  └── profiles/zzz_layout.example.json
-```
-
-설치 후 *"이 캐릭터 하체 바디 이식 웨이트와 버텍스 컬러 점검해 줘"*처럼 요청하면 에이전트가 `SKILL.md`의 7대 `DO NOT` 가드레일과 5단계 워크플로우, 읽기 전용 감사기를 자동으로 따릅니다.
-
-### ② 일반 웹 채팅 AI 사용 (ChatGPT / 웹 Claude / 웹 Gemini)
-스킬 설치 기능이 없는 웹 채팅 환경에서는 **[AI_PROMPT_GUIDE.md](AI_PROMPT_GUIDE.md)**의 복붙용 템플릿 3종을 그대로 사용하세요:
-1. **프롬프트 1**: 대상 캐릭터 `palette_to_bone.json` / `.fmt` 붙여넣기 → 본 이름 기반 리그 판별(`skn_pelvis_modern` vs `legacy_pelvis_lr`) & 차단/확인/보존 본 지도 출력
-2. **프롬프트 2**: Blender 파이썬(`bpy`) 하체 웨이트 이관(후보 A/B) + 4뼈 우선 보존 절삭 + 버텍스 컬러 설정 스크립트 생성
-3. **프롬프트 3**: 아래 CLI 감사기 JSON 결과를 붙여넣어 `FAIL`/`WARN`/`NOT_EVALUATED` 원인과 최소 수정안 받기
-
-### ③ CLI 읽기 전용 버퍼 감사기 1줄 실행
-어떤 입력 파일도 절대 수정하지 않습니다(100% Read-Only).
-
-- **사전 설치**: Python 3.10+ 및 NumPy (`pip install numpy`)
-- **실행 기준 폴더**: 이 `README.md`가 위치한 **`zzz-lower-body-port/` 패키지 루트 폴더**
-- **`.fmt` 데이터형 확인**: 기본 레이아웃은 `POSITION` = `R32G32B32_FLOAT` (`float32×3`), `BLENDWEIGHT`/`BLENDINDICES` = `R32G32B32A32_FLOAT` / `R32G32B32A32_UINT` (`float32×4 / uint32×4`), `COLOR` = `R8G8B8A8_UNORM` (`uint8×4`)입니다. 스트라이드나 포맷이 다르면 `profiles/zzz_layout.example.json`을 수정해 `--profile`로 전달합니다.
-- **`palette_to_bone.json` 3줄 최소 예제**:
-  ```json
-  {
-    "0": "Bip001 Pelvis",
-    "14": "Skn_L_Pelvis_01",
-    "17": "Skn_L_Pelvis_04"
-  }
-  ```
+**방법 1: `git clone`** (PowerShell, Bash 공용)
 
 ```bash
-# 1) 이름표(palette_to_bone.json) 없을 때: 정수 버텍스 그룹 공간 위치·후보 본 요약 (PowerShell/Bash 공용 한 줄)
-python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups
+# Claude Code
+git clone https://github.com/VioletMoon42/zzz-lower-body-port.git "$HOME/.claude/skills/zzz-lower-body-port"
 
-# 2) 기본 감사 (Position + Blend + Palette + 선택적 Texcoord + 선택적 IB)
-python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --palette Body_palette_to_bone.json --tex BodyTexcoord.buf --ib BodyA.ib --out-json lower_body_audit.json
-
-# 3) 커스텀 스트라이드·축 방향·특정 드로우 구간 지정 시 (--profile + --ib 필수)
-python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --palette Body_palette_to_bone.json --ib BodyA.ib --profile profiles/zzz_layout.example.json
+# Codex, Antigravity, Cursor
+git clone https://github.com/VioletMoon42/zzz-lower-body-port.git "$HOME/.agents/skills/zzz-lower-body-port"
 ```
 
-- 종료 코드: `0` (`PASS` / `WARN` / `INSPECT_ONLY_ESTIMATED`) · `1` (`FAIL`) · `2` (`INVALID_INPUT`) · `3` (`UNSUPPORTED_RIG` / `INCONCLUSIVE`)
-- `--tex`나 `--ib`를 생략하거나 특정 하체 구역 정점 표본이 부족하면 해당 항목은 `NOT_EVALUATED`로 `skipped_checks`에 명시됩니다. 반대로 경로를 지정했는데 파일이 없으면 `INVALID_INPUT`으로 즉시 중단합니다.
+**방법 2: ZIP**
 
----
+1. [ZIP](https://github.com/VioletMoon42/zzz-lower-body-port/archive/refs/heads/main.zip)을 받아 풉니다.
+2. 폴더 이름 `zzz-lower-body-port-main`을 `zzz-lower-body-port`로 바꿉니다.
+3. 아래 위치로 옮깁니다. `SKILL.md`가 `zzz-lower-body-port` 폴더 바로 안에 있어야 합니다.
 
-## 빠른 자가 검증 (10초 컷)
+| 도구 | 모든 프로젝트에서 쓰기 | 한 프로젝트에서만 쓰기 |
+|---|---|---|
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/` | `.claude/skills/` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/` | `.agents/skills/` |
+| [Antigravity](https://antigravity.google/docs/skills) | `~/.agents/skills/` 또는 `~/.gemini/config/skills/` | `.agents/skills/` |
+| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills/` 또는 `~/.cursor/skills/` | `.agents/skills/` 또는 `.cursor/skills/` |
 
-외부 게임 파일 없이 순수 합성 버퍼로 감사기의 **18종 시나리오**(정상 `PASS`, 복합 결함 `FAIL`, 중복 본 정점 정확 L1=`1.0`, `INVALID_INPUT` 및 읽기 전용·하드링크·OOM 방어, 구형 골격 `legacy_pelvis_lr` `UNSUPPORTED_RIG`, `Pelvis_Fix` 별도 본 `WARN`, `draw_range` 스코핑·격리, 손상 R32 IB 차단, 표본 부족 `NOT_EVALUATED`, 상체 전용 `INCONCLUSIVE`, 무팔레트 `--inspect-groups` 등)를 즉시 검증합니다.
+`~`는 사용자 폴더이고, Windows에서는 `%USERPROFILE%`입니다. 경로는 2026년 12월 각 도구 공식 문서 기준입니다. 스킬이 안 보이면 도구를 다시 시작하고 위 문서를 확인하세요. 다른 도구라면 그 도구의 스킬 폴더에 넣거나, 에이전트에게 `SKILL.md`를 읽으라고 하면 됩니다.
+
+넣은 뒤에는 이렇게 요청합니다.
+
+> 이 캐릭터 하체 이식 웨이트랑 버텍스 컬러 점검해 줘
+
+업데이트는 스킬 폴더에서 `git pull`을 실행하거나 ZIP을 새로 받으면 됩니다.
+
+### B. 웹 채팅 AI에 붙여넣기
+
+- **한 번에 끝내기**: [웹 페이지 8번 블록](https://violetmoon42.github.io/zzz-lower-body-port/#prompt)을 통째로 복사해 붙이고, 맨 아래 빈칸을 채웁니다. PC에서는 블록을 클릭하면 전체가 선택됩니다.
+- **단계별로 하기**: [AI_PROMPT_GUIDE.md](AI_PROMPT_GUIDE.md)의 프롬프트 3종을 씁니다. 코드 블록 오른쪽 위 복사 버튼을 누르면 됩니다.
+  1. 본 이름표로 골격을 판별하고 본별 처리 방법 정하기
+  2. Blender 웨이트·버텍스 컬러 스크립트 만들기
+  3. 감사기 JSON 결과 해석하기
+
+### C. 감사기만 실행
+
+Python 3.10 이상과 NumPy가 필요합니다. 명령은 모두 이 폴더(`README.md`가 있는 곳)에서 실행합니다. macOS·Linux에서 `python`이 없으면 `python3`를 쓰세요.
 
 ```bash
-# 요구 사항: Python 3.10+ & NumPy (pip install numpy; SciPy 불필요)
+pip install -r requirements.txt
+
+# 내 PC에서 잘 도는지 확인 (마지막 줄: Summary: 18/18 tests passed.)
 python -X utf8 examples/test_synthetic_audit.py
+
+# 검사
+python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --palette Body_palette_to_bone.json --tex BodyTexcoord.buf --ib BodyA.ib --out-json lower_body_audit.json
 ```
 
-예상 출력: `Summary: 18/18 tests passed.`
+입력 파일은 고치지 않습니다. 결과 JSON만 새로 만듭니다. `--palette`에 넣을 본 이름표가 없으면 바로 아래를 보세요.
 
 ---
 
-## 패키지 구성
+## 본 이름표(`palette_to_bone.json`)가 없을 때
+
+ZZMI 버퍼에는 본 이름이 없고 번호만 있습니다. 번호는 캐릭터와 컴포넌트(`Body`/`Legs`)마다 다릅니다. 이름표는 이 번호를 실제 본 이름에 연결하는 파일입니다.
+
+**1. 감사기로 추정하기** (다른 도구 필요 없음)
+
+```bash
+python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups
+```
+
+그룹 번호별 중심 위치, 좌우 대칭 여부, 본 후보가 나옵니다. **추정이므로** 아래 표를 보며 Weight Paint로 확인하세요.
+
+| Weight Paint에서 보이는 모양 | 실제 본 | 처리 |
+|---|---|---|
+| 골반 전체, 고간 정중앙, 힙골을 좌우 대칭으로 크게 감쌈 | `Bip001_Pelvis` | 합칠 목적지 |
+| 고간 앞~서혜부 한쪽에만 작게 (좌우 한 쌍) | `Skn_L/R_Pelvis_01` | A/B 비교 대상 |
+| 엉덩이 볼 한가운데 한쪽에 둥글게 (좌우 한 쌍) | `Skn_L/R_Pelvis_04` | 지우지 않기 |
+| 엉밑선~허벅지 뒤쪽 (좌우 한 쌍) | `Skn_L/R_RouTui` | 남기기 |
+| 허벅지 전체를 길게 (좌우 한 쌍) | `Bip001_L/R_Thigh`, `Skn_L/R_Thigh_Twist` | 허벅지 주축 |
+
+**2. 게임 파일에서 정확한 이름표 뽑기**
+
+같은 계정의 공개 도구 [zzz-character-fbx-extract](https://github.com/VioletMoon42/zzz-character-fbx-extract)를 씁니다. 캐릭터를 뽑은 뒤 메뉴 **4. ZZMI 덤프와 뼈 이름 대조**를 실행하면 부위마다 `<부위>_palette_to_bone.json`이 생기고, 그대로 `--palette`에 넣을 수 있습니다. 설치된 게임, Blender, 해당 캐릭터의 ZZMI 덤프가 필요합니다. 준비물은 그 저장소의 README를 보세요.
+
+<details>
+<summary>이름표 파일 형식</summary>
+
+```json
+{
+  "0": "Bip001 Pelvis",
+  "14": "Skn_L_Pelvis_01",
+  "17": "Skn_L_Pelvis_04"
+}
+```
+
+형식만 보여 주는 예시입니다. 실제로는 버퍼에서 쓰는 번호를 전부 적어야 합니다. 빠진 번호가 있으면 감사기가 미등록 본으로 잡습니다.
+
+</details>
+
+---
+
+## 다루는 문제
+
+| 인게임 증상 | 관찰·실험에서 본 원인 | 권장하는 첫 시도 |
+|---|---|---|
+| **공격할 때 고간 앞이 패임** | `Skn_*_Pelvis_01`(최소 `0.0156×`)과 레미엘의 `Skn_*_Pelvis_FixN`(상시 `0.059×`)이 동작 중 강하게 눌린다. 깊은 눌림은 `Basic attack`·`Dash attack`에서 나왔고 `Run`·`Sprint`는 미미했다. | 두 본만 `Bip001_Pelvis`로 **합친** 후보 B를 만들어 원본(후보 A)과 게임에서 비교 |
+| **엉덩이가 납작해짐** | 보조본을 모두 지우고 Normalize하면 일상 동작의 뒤 볼륨 손실이 `1.93배` 커졌다. | `Skn_*_Pelvis_04`, `Skn_*_RouTui`, `Skn_*_Thigh_Shake`는 남기기 |
+| **외곽선 검은 얼룩, 평평한 음영** | `COLOR.G = 255`, `COLOR.B`의 Bit 5(`(B & 0x20) != 0`), 갱신되지 않은 `TEXCOORD1` | 불투명 하체는 `R=102`(범위 `89~102`), `G=128`, `B=0`, `A=0`에서 시작. 망사·파이핑·겹침 안쪽만 `R=0` |
+| **파츠 경계가 벌어지거나 끊김** | 경계 웨이트가 다르거나, 모든 경계 노멀을 똑같이 처리함 | 이어지는 피부, 단차, 겹친 메시 3가지로 나눠 처리 |
+
+실험은 공식 레미엘 순정 메시 1종, 8클립(183샘플) 결과입니다. 다른 캐릭터에서는 효과가 다를 수 있습니다. 이드하리의 `Skn_*_Pelvis_Fix`는 `FixN`과 다른 본이고 눌림이 확인되지 않았으니, 이름만 보고 빼지 마세요.
+
+### 적용 범위
+
+| 대상 | 대상 아님 |
+|---|---|
+| `Skn_*_Pelvis_01~04`, `Skn_*_RouTui`, `Skn_*_Thigh_Shake`가 있는 **신형 골격** | `Pelvis_L/R`, `Pelvis_L2/R2`, `Thigh_fix*`만 있는 **구형 골격** (미야비, 네코마타 등) |
+| 하체 피부와 밀착 의상 (바디수트, 스타킹, 쇼츠, 하이레그 등) | 치마·코트·망토·리본 같은 물리 천, 얼굴, 머리, 무기, 다른 게임의 모드 |
+
+출시 버전이 아니라 **본 이름**으로 구분합니다. 1.5 아스트라, 1.6 트리거, 1.7 비비안도 신형입니다.
+
+---
+
+## 분석 요약
+
+ZZZ 공식 모션 11캐릭터 325클립, 공식 순정 17종, Kanou Sakura 원작 16종(2,036,084 정점)을 쟀습니다. 측정 방법, 전체 표, 한계는 [전체 분석 노트](KANOU_ZZZ_LOWER_BODY_GUIDE.md)에 있습니다.
+
+[![차트 4. 하체 웨이트, 버텍스 컬러, 파츠 경계 4단계 요약](charts/fig_pr04_anatomy_blueprint.png)](charts/fig_pr04_anatomy_blueprint.png)
+
+| 차트 1. 골반 본 눌림과 원작 본 비중 | 차트 2. 9구역 웨이트·컬러·경계 | 차트 3. 하체 실루엣 비교 |
+|:---:|:---:|:---:|
+| [![차트 1. 공식 11캐릭터 325클립 골반 본 SVD와 원작 16종 본 비중](charts/fig_pr01_kanou_svd_and_survival.png)](charts/fig_pr01_kanou_svd_and_survival.png) | [![차트 2. 하체 9구역 웨이트, 엣지 L1, 버텍스 컬러, 파츠 경계](charts/fig_pr02_kanou_weight_vcolor_clean.png)](charts/fig_pr02_kanou_weight_vcolor_clean.png) | [![차트 3. Kanou ZZZ 15종과 공식 순정 13종 하체 실루엣](charts/fig_pr03_kanou_zzz_silhouette.png)](charts/fig_pr03_kanou_zzz_silhouette.png) |
+
+그림을 누르면 원본 크기로 열립니다. 실루엣 수치는 맞춰야 하는 규격이 아니라 참고 범위입니다.
+
+---
+
+## 감사기 자세히
+
+**기본 레이아웃**: `POSITION` `R32G32B32_FLOAT`(stride 40), `BLENDWEIGHT` `R32G32B32A32_FLOAT` + `BLENDINDICES` `R32G32B32A32_UINT`(stride 32), `COLOR` `R8G8B8A8_UNORM`. `.fmt`가 이와 다르거나 특정 드로우 구간만 볼 때는 [profiles/zzz_layout.example.json](profiles/zzz_layout.example.json)을 복사해 고친 뒤 `--profile`로 넘깁니다. `draw_range`를 지정하면 `--ib`도 필요합니다.
+
+| 결과 | 뜻 | 종료 코드 |
+|---|---|:---:|
+| `PASS` | 검사한 항목에서 구조 문제를 찾지 못함 | `0` |
+| `WARN` | 확인이 필요한 항목 있음 | `0` |
+| `INSPECT_ONLY_ESTIMATED` | `--inspect-groups` 추정 결과. 통과 판정이 아님 | `0` |
+| `FAIL` | 고쳐야 할 결함 있음 | `1` |
+| `INVALID_INPUT` | 입력 파일이나 옵션 오류 | `2` |
+| `UNSUPPORTED_RIG`, `INCONCLUSIVE` | 지원하지 않는 골격이거나 표본 부족. 통과가 아님 | `3` |
+
+`--tex`나 `--ib`를 생략하거나 특정 구역의 정점이 부족하면 그 항목은 `NOT_EVALUATED`로 `skipped_checks`에 적힙니다. **`PASS`가 나와도 게임에서 직접 확인해야 끝납니다.**
+
+자가 테스트는 게임 파일 없이 합성 버퍼로 정상·결함·구형 골격·잘못된 입력 등 18가지 상황을 확인합니다.
+
+---
+
+## 파일 구성
 
 ```text
 zzz-lower-body-port/
-├── README.md                              # 개요 · ZZZ 사전지식 · 1분 사용법 · 자가 검증 안내
-├── SKILL.md                               # Agent Skill 표준 명세 (ZZZ 사전지식 + 7대 DO NOT + 5단계 워크플로우)
-├── AI_PROMPT_GUIDE.md                     # ChatGPT/Claude/Gemini 웹 복붙용 실전 프롬프트 3종
+├── README.md                         # 이 문서
+├── SKILL.md                          # AI 에이전트용 지침 (DO NOT 7가지 + 5단계 작업 순서)
+├── AI_PROMPT_GUIDE.md                # 웹 채팅 AI용 프롬프트 3종
+├── KANOU_ZZZ_LOWER_BODY_GUIDE.md     # 전체 분석 노트
+├── index.html                        # GitHub Pages 웹 페이지
 ├── references/
-│   └── svd-bone-map-and-recipes.md        # 11캐릭 325클립 SVD 표 · 반사실 실험 · 9구역 레시피 · 셰이더 원리
+│   └── svd-bone-map-and-recipes.md   # SVD 표, 9구역 레시피, 셰이더 원리 (에이전트 참고용)
 ├── scripts/
-│   └── audit_lower_body.py                # 순수 NumPy 읽기 전용 하체 버퍼 감사기 (무팔레트 --inspect-groups 포함)
+│   └── audit_lower_body.py           # 읽기 전용 버퍼 감사기 (NumPy)
 ├── profiles/
-│   └── zzz_layout.example.json            # 버퍼 스트라이드 · 축 방향 · 드로우 범위 프로파일 예시
+│   └── zzz_layout.example.json       # 버퍼 레이아웃·임계값 프로파일 예시
 ├── examples/
-│   └── test_synthetic_audit.py            # 외부 에셋 0% 합성 자가 테스트 18종
-├── CREDITS.md                             # 원작자·공식 저작권자 크레딧 및 비공식/라이선스 고지
-└── LICENSE                                # MIT License (코드 적용)
+│   └── test_synthetic_audit.py       # 합성 자가 테스트 18종
+├── charts/                           # 차트 4장
+├── requirements.txt
+├── CREDITS.md
+└── LICENSE
 ```
 
-> **면책 · 무에셋 · 라이선스 고지**: 본 패키지는 **Kanou Sakura(狩野樱) 및 HoYoverse와 무관한 비공식 팬 분석**이며, 게임 원본 파일이나 모드 에셋(`.buf`/`.ib`/`.dds`/`.glb`/`.fbx`/`.blend`)을 **단 1바이트도 포함하지 않습니다.** 제작 목적은 비영리 커뮤니티 공유이며, **코드(`scripts/`, `examples/`)는 MIT License**, **문서·차트는 출처 표기 시 자유 공유(유료 재판매 금지)**입니다. 상세 내용은 [CREDITS.md](CREDITS.md)를 참고하세요.
+## 이용 조건과 문의
+
+- **코드**(`scripts/`, `examples/`)는 [MIT License](LICENSE)입니다.
+- **문서와 차트**는 출처를 적으면 자유롭게 공유할 수 있습니다. 유료 재판매는 금지합니다.
+- 출처와 권리 표기는 [CREDITS.md](CREDITS.md)에 있습니다.
+- 틀린 수치, 반례, 원작자·권리자의 수정·삭제 요청은 [Issues](https://github.com/VioletMoon42/zzz-lower-body-port/issues)로 알려 주세요.
+
+---
+
+## English
+
+An AI agent skill, a read-only NumPy buffer auditor, and analysis notes for porting lower-body skin and tight garments onto Zenless Zone Zero characters that use the modern `Skn_Pelvis` rig. The documents are in Korean; bone names, commands, and audit statuses are in English.
+
+- **Install as a skill**: clone into `~/.claude/skills/zzz-lower-body-port` (Claude Code) or `~/.agents/skills/zzz-lower-body-port` (Codex, Antigravity, Cursor).
+- **Run the auditor**: Python 3.10+ and NumPy. See the commands in [section C](#c-감사기만-실행). It never modifies input files.
+- **No bone-name table?** Use `--inspect-groups` for an estimate, or [zzz-character-fbx-extract](https://github.com/VioletMoon42/zzz-character-fbx-extract) to generate `palette_to_bone.json` from your own game files.
+- **Unofficial fan analysis.** Not affiliated with or endorsed by Kanou Sakura or HoYoverse. No game files or mod assets are included. AI tools assisted the analysis and writing.
+- **License**: code under MIT; documents and charts may be shared with attribution, no paid resale.

@@ -1,6 +1,9 @@
 # 일반 채팅 AI 복붙용 프롬프트 가이드 (`AI_PROMPT_GUIDE.md`)
 
-Claude Code / Codex / Antigravity 같은 에이전트 스킬 환경이 아니라 **ChatGPT, 웹 Claude, 웹 Gemini** 등 일반 채팅 창에서 작업할 때, 아래 프롬프트 3종을 순서대로 복사·붙여넣기해 동일한 하체 이식 품질과 안전 가드레일을 그대로 재현할 수 있습니다.
+Claude Code / Codex / Antigravity / Cursor 같은 에이전트 스킬 환경이 아니라 **ChatGPT, 웹 Claude, 웹 Gemini** 등 일반 채팅 창에서 작업할 때, 아래 프롬프트 3종을 순서대로 복사·붙여넣기해 스킬과 같은 규칙과 금지 사항으로 작업할 수 있습니다. 결과는 AI 모델과 넣은 정보에 따라 달라지니, 만든 스크립트는 복제본에서 먼저 시험하세요.
+
+- 한 번에 끝내고 싶으면 [웹 페이지 8번 블록](https://violetmoon42.github.io/zzz-lower-body-port/#prompt) 하나만 복사해도 됩니다.
+- 본 이름표(`palette_to_bone.json`)가 없으면 감사기의 `--inspect-groups` 결과를 대신 붙이거나, [zzz-character-fbx-extract](https://github.com/VioletMoon42/zzz-character-fbx-extract)로 뽑으세요. 자세한 방법은 [README](README.md#본-이름표palette_to_bonejson가-없을-때)에 있습니다.
 
 ---
 
@@ -29,7 +32,7 @@ Claude Code / Codex / Antigravity 같은 에이전트 스킬 환경이 아니라
 === 대상 캐릭터 버퍼 정보 (.fmt / .ini) ===
 (여기에 붙여넣기)
 
-=== 대상 캐릭터 palette_to_bone.json ===
+=== 대상 캐릭터 palette_to_bone.json (없으면 --inspect-groups 결과. 이 경우 본 이름은 추정으로 표시할 것) ===
 (여기에 붙여넣기)
 ```
 

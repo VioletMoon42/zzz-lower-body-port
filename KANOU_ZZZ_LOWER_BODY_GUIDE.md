@@ -46,7 +46,7 @@
 
 - 이름표 없이 어느 번호가 어떤 본 후보인지 빠르게 좁히고 싶다면, 동봉된 읽기 전용 감사기의 무팔레트 보조 명령을 실행해 정수 그룹별 정점 중심 좌표·좌우 대칭성·하체 비중 요약을 확인할 수 있다:
   ```bash
-  python -X utf8 zzz-lower-body-port/scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups
+  python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups
   ```
 
 ### 0.2 `Skn_Pelvis` 신형 골격 vs `Pelvis_L/R` 구형 골격 & `min_sv` 한 줄 풀이
@@ -69,7 +69,7 @@
 ### 0.4 투명성 원칙
 
 - 본 자료는 **비공식 팬 분석**이며 **Kanou Sakura 및 HoYoverse와 무관하고 제휴·감수·승인을 받은 자료가 아니다.**
-- 게임 파일·모드 에셋 0% 미포함, 분석·정리에 AI 활용, 원작 16종 중 8종은 공간 역매핑 추정치이며, 본문 전체에서 **"원작 관찰값"**과 **"공식 순정 메시 1종 반사실 실험 권장안"**을 분리해 서술한다.
+- 게임 파일·모드 에셋 미포함, 분석·정리에 AI 활용, 원작 16종 중 8종은 공간 역매핑 추정치이며, 본문 전체에서 **"원작 관찰값"**과 **"공식 순정 메시 1종 반사실 실험 권장안"**을 분리해 서술한다.
 
 ---
 
@@ -121,7 +121,7 @@ ZZZ 공식 모션 11캐릭터 325클립의 하체 본 `3×3` 스키닝 행렬을
 
 - **관찰 포인트 1 (`Pelvis_01`은 0% 일괄 삭제가 아니다)**: 팬스좌 원작 `n=15`종(구형 `KS_Miyabi` 제외)은 `Pelvis_01`을 `0%`로 통삭제하지 않고, 캐릭터·의상에 따라 `12% ~ 198%`(직접 매핑 7종 중앙 `37.4%`, 전작 15종 중앙 `55.1%`) 범위에서 선별 억제된 양상이 관찰된다.
 - **관찰 포인트 2 (`Pelvis_04`는 15종 전원 보존, `Pelvis_02`는 편차 존재)**: `Skn_Pelvis_04`를 `0%`로 지운 원작은 **단 1건도 없으며**(직접 7종 중앙 `115.0%`, 전작 15종 중앙 `123.8%`, 범위 `36% ~ 286%`), `Pelvis_02`는 `KS_Yuzuha`의 `0%`를 포함해 **`0% ~ 145%`** 범위에서 편차가 나타나며 중앙값 기준 직접 7종 `74.2%`·전작 14종 `71.1%`로 보수적으로 억제된 경향이 관찰된다.
-- **관찰 포인트 3 (`Yidhari` `Skn_*_Pelvis_Fix` `142.4%`와 `FixN`의 분리)**: `KS_Yidhari`에서 `142.4%` 생존율을 보인 본은 **`Skn_L/R_Pelvis_Fix`**로, 레미엘의 상시 `0.059×` 축소 본 **`Skn_L/R_Pelvis_FixN`**과는 이름이 다른 별도 본이다. 이다리는 공식 모션 GLB가 없어 압축 본으로 단정할 수 없으므로, **`FixN`만 기본 차단(`FAIL`) 대상**으로 두고 **`Pelvis_Fix`는 압축 미확인 별도 본(`WARN`)**으로 분류해 해당 캐릭터의 SVD 또는 인게임 동작을 확인한 뒤 판단한다.
+- **관찰 포인트 3 (`Yidhari` `Skn_*_Pelvis_Fix` `142.4%`와 `FixN`의 분리)**: `KS_Yidhari`에서 `142.4%` 생존율을 보인 본은 **`Skn_L/R_Pelvis_Fix`**로, 레미엘의 상시 `0.059×` 축소 본 **`Skn_L/R_Pelvis_FixN`**과는 이름이 다른 별도 본이다. 이드하리는 공식 모션 GLB가 없어 압축 본으로 단정할 수 없으므로, **`FixN`만 기본 차단(`FAIL`) 대상**으로 두고 **`Pelvis_Fix`는 압축 미확인 별도 본(`WARN`)**으로 분류해 해당 캐릭터의 SVD 또는 인게임 동작을 확인한 뒤 판단한다.
 - **실험 기반 권장안 (A/B 후보 정의)**: 밀착 의상을 이식했을 때 공격·회피 중 고간이 안쪽으로 패인다면, **후보 A(원본·전이 직후 유지)**와 **후보 B(`Skn_*_Pelvis_FixN` 및 `Skn_*_Pelvis_01` → `Bip001_Pelvis` 선택 이관)**를 만들어 인게임에서 A/B 비교하는 것이 실용적인 1차 처방이다. 이때 `Pelvis_04`·`RouTui`·`Thigh_Shake`는 반드시 살려 둔다.
 
 ### 1.3 동일 메시 반사실 실험: 공식 레미엘 순정 메시 8클립(`183` 샘플)
@@ -254,20 +254,20 @@ ZZZ 캐릭터 셰이더에서 버텍스 컬러 4채널은 외곽선 껍데기(In
 
 ## 5. 함께 공개하는 AI 스킬 패키지 (`zzz-lower-body-port/`)
 
-직접 수치를 대조하기 번거롭거나 코딩 에이전트(Claude Code, Codex, Antigravity 등)와 함께 작업하는 분들을 위해, 본 노트의 계측 규칙과 버퍼 점검 스크립트를 묶은 공개 패키지 **`zzz-lower-body-port/`**을 함께 배포한다.
+직접 수치를 대조하기 번거롭거나 코딩 에이전트(Claude Code, Codex, Antigravity, Cursor 등)와 함께 작업하는 분들을 위해, 본 노트의 계측 규칙과 버퍼 점검 스크립트를 묶은 공개 패키지 **`zzz-lower-body-port/`**를 함께 배포한다. 설치 방법은 [README](README.md#바로-쓰기)에 있다.
 
 | 파일 | 역할 |
 |---|---|
-| `zzz-lower-body-port/SKILL.md` | AI 에이전트에게 그대로 읽히는 ZZZ 하체 이식·진단·보정 표준 지침 (ZZZ 사전지식 + 7대 `DO NOT` 가드레일 + 5단계 워크플로우) |
-| `zzz-lower-body-port/AI_PROMPT_GUIDE.md` | 일반 웹 채팅 AI(ChatGPT/Claude/Gemini)에 그대로 복사해 붙여 넣는 실전 프롬프트 3종 |
-| `zzz-lower-body-port/scripts/audit_lower_body.py` | 순수 Python+NumPy 기반 **100% 읽기 전용** ZZZ 하체 버퍼 감사기 (`skn_pelvis_modern` / `legacy_pelvis_lr` 자동 분기 · 무팔레트 `--inspect-groups` · 9구역 웨이트 · `FixN` / `Pelvis_Fix` / `Pelvis_01` · `Spine` 합계 · 엣지 `L1` · `COLOR.RGBA` 점검) |
-| `zzz-lower-body-port/examples/test_synthetic_audit.py` | 게임/모드 에셋 없이 10초 만에 정상·결함·구형 골격·`Pelvis_Fix WARN`·무팔레트 `--inspect-groups`·`draw_range` 격리·경계값 방어 등 18종 시나리오를 확인하는 자가 검증 테스트 |
+| [`SKILL.md`](SKILL.md) | AI 에이전트에게 그대로 읽히는 ZZZ 하체 이식·진단·보정 표준 지침 (ZZZ 사전지식 + 7대 `DO NOT` 가드레일 + 5단계 워크플로우) |
+| [`AI_PROMPT_GUIDE.md`](AI_PROMPT_GUIDE.md) | 일반 웹 채팅 AI(ChatGPT/Claude/Gemini)에 그대로 복사해 붙여 넣는 실전 프롬프트 3종 |
+| [`scripts/audit_lower_body.py`](scripts/audit_lower_body.py) | 순수 Python+NumPy 기반 **100% 읽기 전용** ZZZ 하체 버퍼 감사기 (`skn_pelvis_modern` / `legacy_pelvis_lr` 자동 분기 · 무팔레트 `--inspect-groups` · 9구역 웨이트 · `FixN` / `Pelvis_Fix` / `Pelvis_01` · `Spine` 합계 · 엣지 `L1` · `COLOR.RGBA` 점검) |
+| [`examples/test_synthetic_audit.py`](examples/test_synthetic_audit.py) | 게임/모드 에셋 없이 정상·결함·구형 골격·`Pelvis_Fix WARN`·무팔레트 `--inspect-groups`·`draw_range` 격리·경계값 방어 등 18종 시나리오를 확인하는 자가 검증 테스트 |
 
 ### 사전 준비 · `.fmt` 확인법 · `palette_to_bone.json` 예시
 
-- **필수 설치**: Python 3.10+ 및 NumPy (`pip install numpy`). 아래 명령은 **이 가이드가 위치한 배포 팩 최상위 폴더** 기준이다(`zzz-lower-body-port/` 폴더 안에서 실행할 때는 앞의 `zzz-lower-body-port/`를 생략).
+- **필수 설치**: Python 3.10+ 및 NumPy (`pip install numpy`). 아래 명령은 **이 문서가 있는 `zzz-lower-body-port/` 폴더** 안에서 실행한다.
 - **`.fmt` 데이터형 확인법**: 감사기는 기본으로 `POSITION` = `R32G32B32_FLOAT` (`float32×3`), `BLENDWEIGHT` / `BLENDINDICES` = `R32G32B32A32_FLOAT` / `R32G32B32A32_UINT` (`float32×4 / uint32×4`), `COLOR` = `R8G8B8A8_UNORM` (`uint8×4`) 레이아웃을 읽는다. `.fmt` 파일의 `stride`나 `Format`이 다르면 `profiles/zzz_layout.example.json`을 복사해 `--profile`로 전달한다.
-- **`palette_to_bone.json` 최소 3줄 예시**:
+- **`palette_to_bone.json` 형식 예시** (실제로는 버퍼에서 쓰는 번호를 전부 적는다. 이름표가 없으면 `--inspect-groups`로 추정하거나 [zzz-character-fbx-extract](https://github.com/VioletMoon42/zzz-character-fbx-extract)로 뽑는다):
   ```json
   {
     "0": "Bip001 Pelvis",
@@ -280,16 +280,16 @@ ZZZ 캐릭터 셰이더에서 버텍스 컬러 4채널은 외곽선 껍데기(In
 
 ```bash
 # 1) 지원 옵션 확인 (원본 파일을 절대 수정하지 않는 100% 읽기 전용)
-python -X utf8 zzz-lower-body-port/scripts/audit_lower_body.py --help
+python -X utf8 scripts/audit_lower_body.py --help
 
 # 2) 이름표(palette_to_bone.json) 없을 때: 정수 버텍스 그룹 공간 위치·후보 본 요약
-python -X utf8 zzz-lower-body-port/scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups
+python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups
 
 # 3) 하체 버퍼 자동 감사 (9구역 본 비중 · FixN/Pelvis_Fix/Pelvis_01 · Spine 합계 · 엣지 L1 · COLOR.RGBA)
-python -X utf8 zzz-lower-body-port/scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --palette Body_palette_to_bone.json --tex BodyTexcoord.buf --ib BodyA.ib --out-json lower_body_audit.json
+python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --palette Body_palette_to_bone.json --tex BodyTexcoord.buf --ib BodyA.ib --out-json lower_body_audit.json
 
 # 4) 외부 에셋 없이 감사기 18종 자가 테스트 실행 (예상 출력: Summary: 18/18 tests passed.)
-python -X utf8 zzz-lower-body-port/examples/test_synthetic_audit.py
+python -X utf8 examples/test_synthetic_audit.py
 ```
 
 ---
@@ -410,7 +410,7 @@ python -X utf8 zzz-lower-body-port/examples/test_synthetic_audit.py
 - **에셋 미포함 · 이용 조건 및 라이선스**:
   - 게임 원본 파일이나 모드 에셋(`.buf`, `.ib`, `.dds`, `.blend`, `.glb` 등)은 단 1바이트도 포함·재배포하지 않습니다.
   - **제작 목적은 비영리 커뮤니티 공유**이며, **코드(`scripts/`, `examples/`)는 MIT License**를 따르고, **문서·차트는 출처 표기 시 자유 공유**할 수 있습니다(**유료 재판매 금지**).
-- **수정·삭제 요청**: 본 문서에 언급된 원작자 또는 권리자께서 특정 데이터·표현의 수정이나 삭제를 요청하실 경우, 공개 게시 채널(댓글·DM·이슈 등)로 연락 주시면 확인 즉시 반영하겠습니다.
+- **수정·삭제 요청**: 본 문서에 언급된 원작자 또는 권리자께서 특정 데이터·표현의 수정이나 삭제를 요청하실 경우, [GitHub Issues](https://github.com/VioletMoon42/zzz-lower-body-port/issues)로 연락 주시면 확인 즉시 반영하겠습니다.
 
 ### English
 - **Unofficial Fan Analysis & No Affiliation**: This guide and companion package (`zzz-lower-body-port/`) are an **unofficial fan analysis unaffiliated with, unendorsed by, and unreviewed by Kanou Sakura or HoYoverse.**
@@ -420,4 +420,4 @@ python -X utf8 zzz-lower-body-port/examples/test_synthetic_audit.py
 - **Zero-Asset Policy & License**:
   - Neither this document nor `zzz-lower-body-port/` redistributes any game files or mod assets (`.buf`, `.ib`, `.dds`, `.blend`, `.glb`, etc.).
   - **Intended for non-commercial community sharing**: code under `scripts/` and `examples/` is licensed under the **MIT License**, while documentation and charts may be freely shared with attribution (**commercial resale prohibited**).
-- **Takedown & Revision Requests**: If any original creator or rights holder requests a correction or removal of references to their work, please reach out through the release thread/channel and the request will be honored promptly.
+- **Takedown & Revision Requests**: If any original creator or rights holder requests a correction or removal of references to their work, please open a [GitHub issue](https://github.com/VioletMoon42/zzz-lower-body-port/issues) and the request will be honored promptly.

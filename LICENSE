@@ -21,7 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-Note: This MIT License applies solely to the original code, documentation,
-prompts, and synthetic test scripts in this repository. It does NOT grant any
+Note: This MIT License applies to the original code in this repository
+(scripts/ and examples/). Documents, prompts, and charts may be shared freely
+with attribution but may not be resold; see CREDITS.md. Nothing here grants any
 rights to third-party game assets or third-party character mods, none of which
 are distributed in this package.

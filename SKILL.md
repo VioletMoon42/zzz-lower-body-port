@@ -7,11 +7,12 @@ description: >-
   COLOR.RGBA and TEXCOORD1 outline/shading rules, 3-way part-seam handling, and read-only
   NumPy buffer verification. Not for legacy Pelvis_L/R rigs (legacy_pelvis_lr),
   cloth-physics skirts, face/hair/weapons, or external games (WWMI).
+  Triggers on 젠존제/ZZZ 하체 이식, 골반 웨이트, 고간 패임, 엉덩이 납작, 버텍스 컬러, 외곽선 얼룩, 스타킹 경계.
 ---
 
 # ZZZ 하체(골반·고간·엉덩이) 바디·의상 이식 스킬 (`zzz-lower-body-port`)
 
-> **투명성 고지**: 본 스킬과 참고 수치는 비공식 팬 분석 자료이며 **Kanou Sakura(狩野樱) 및 HoYoverse와 무관하고 제휴·감수·승인을 받지 않았습니다.** 게임 원본 파일이나 모드 에셋(`.buf`, `.ib`, `.dds`, `.blend`, `.glb` 등)은 0% 미포함이며, 분석·정리에 AI를 함께 활용했습니다. 원작 16종 중 8종은 공간 역매핑 추정치이며, 본 스킬은 **"원작 관찰값"**과 **"공식 순정 메시 1종 반사실 실험 기반 권장안"**을 분리해 다룹니다.
+> **투명성 고지**: 본 스킬과 참고 수치는 비공식 팬 분석 자료이며 **Kanou Sakura(狩野樱) 및 HoYoverse와 무관하고 제휴·감수·승인을 받지 않았습니다.** 게임 원본 파일이나 모드 에셋(`.buf`, `.ib`, `.dds`, `.blend`, `.glb` 등)은 포함하지 않으며, 분석·정리에 AI를 함께 활용했습니다. 원작 16종 중 8종은 공간 역매핑 추정치이며, 본 스킬은 **"원작 관찰값"**과 **"공식 순정 메시 1종 반사실 실험 기반 권장안"**을 분리해 다룹니다.
 
 ## 적용 범위 (Scope)
 - **적용 대상**: **Zenless Zone Zero (ZZZ) `Skn_Pelvis` 계열 신형 골격(`skn_pelvis_modern`)**(`Skn_*_Pelvis_01~04`, `Skn_*_Pelvis_FixN`, `Skn_*_RouTui`, `Skn_*_Thigh_Shake` 보유) 캐릭터의 **하체 피부 및 타이트 의상**(바디수트, 하이레그, 스타킹, 쇼츠, 레깅스 등).
@@ -80,7 +81,7 @@ description: >-
 
 1. **파일 및 `.fmt` 데이터형 인벤토리 확보**:
    - `.fmt` 또는 `.ini`에서 `Position` 스트라이드(표준 `40B`, `POSITION` = `R32G32B32_FLOAT` / `float32×3`), `Blend` 스트라이드(표준 `32B`, `BLENDWEIGHT` = `R32G32B32A32_FLOAT` / `float32×4`, `BLENDINDICES` = `R32G32B32A32_UINT` / `uint32×4`), `Texcoord` 스트라이드(표준 `20B`/`24B`, `COLOR` = `R8G8B8A8_UNORM` / `uint8×4`), `IB` 포맷(`R32_UINT`/`R16_UINT`), 그리고 `drawindexed` 범위(`first_index`, `index_count`, `base_vertex`)를 확인합니다.
-   - `palette_to_bone.json`(정수 `BLENDINDICES` → 게임 본 이름 매핑표)을 준비합니다(최소 형식 예시):
+   - `palette_to_bone.json`(정수 `BLENDINDICES` → 게임 본 이름 매핑표)을 준비합니다(형식 예시이며, 실제로는 버퍼에서 쓰는 번호를 전부 적어야 함):
      ```json
      {
        "0": "Bip001 Pelvis",
@@ -88,7 +89,7 @@ description: >-
        "17": "Skn_L_Pelvis_04"
      }
      ```
-   - `palette_to_bone.json`이 아직 없다면 무팔레트 보조 명령 `python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups`와 블렌더 Weight Paint 30초 식별표로 정수 그룹 번호를 먼저 확인합니다. 컴포넌트가 2개 이상(`Body`/`Legs`)이면 각 컴포넌트 팔레트가 뒤바뀌지 않았는지 교차 확인합니다.
+   - `palette_to_bone.json`이 아직 없다면 무팔레트 보조 명령 `python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --inspect-groups`와 블렌더 Weight Paint 30초 식별표로 정수 그룹 번호를 먼저 확인합니다. 정확한 이름표가 필요하면 공개 도구 [zzz-character-fbx-extract](https://github.com/VioletMoon42/zzz-character-fbx-extract)의 메뉴 4(ZZMI 덤프와 뼈 이름 대조)로 `<부위>_palette_to_bone.json`을 뽑을 수 있다고 안내합니다(게임 설치·Blender·ZZMI 덤프 필요). 컴포넌트가 2개 이상(`Body`/`Legs`)이면 각 컴포넌트 팔레트가 뒤바뀌지 않았는지 교차 확인합니다.
 2. **리그 세대 판별 (본 이름 기준 — 출시 버전 추측 금지!)**:
    - 팔레트에 `Skn_*_Pelvis_01~04`, `Skn_*_Pelvis_FixN`, `Skn_*_RouTui`, `Skn_*_Thigh_Shake` 존재 → **`skn_pelvis_modern` (적용 대상)**.
    - 팔레트가 `Pelvis_L/R`, `Pelvis_L2/R2`, `Thigh_fix*`만 보유 → **`legacy_pelvis_lr` (적용 제외 — 7대 `DO NOT` #1 준수)**.
@@ -141,7 +142,7 @@ description: >-
   3. 양측 각각의 탄젠트 프레임(`B = cross(N, T.xyz) * T.w`, D3D UV 기준 `dot(B, dP/dv) > 0`)에 그 공통 `Ns`를 개별 투영해 `TEXCOORD1 = (dot(Ns, T.xyz), dot(Ns, B))`를 `float32×2`로 기록합니다.
 
 ### Step 5. 읽기 전용 버퍼 감사 & 인게임 최종 확인
-1. **읽기 전용 감사기 실행** (사전 설치: `pip install numpy`, 실행 기준 폴더: `zzz-lower-body-port/` 패키지 루트, PowerShell/Bash 공용 한 줄):
+1. **읽기 전용 감사기 실행** (사전 설치: `pip install numpy`, PowerShell/Bash 공용 한 줄). 아래 `scripts/...`는 이 `SKILL.md`가 있는 폴더 기준입니다. 작업 폴더가 다르면 스크립트를 절대 경로로 부르고, `--out-json`은 스킬 폴더가 아니라 사용자 작업 폴더로 지정합니다:
    ```bash
    python -X utf8 scripts/audit_lower_body.py --pos BodyPosition.buf --blend BodyBlend.buf --palette Body_palette_to_bone.json --tex BodyTexcoord.buf --ib BodyA.ib --out-json lower_body_audit.json
    ```
@@ -160,4 +161,4 @@ description: >-
    - `overall_status == "WARN"`: `pelvis_fix_unverified`(`Pelvis_Fix` 압축 미확인 별도 본), `Pelvis_01` `10~25%`, `G_127_128_pct < 80%`, `4뼈 < 45%` 등을 검토하고 필요 시 후보 A/B 비교합니다.
    - `skipped_checks`가 비어 있지 않으면(예: `--ib`/`--tex` 미지정 또는 특정 구역 정점 표본 부족으로 `NOT_EVALUATED`) 미평가 항목을 사용자에게 투명하게 고지합니다.
 3. **인게임 6대 동작 최종 확인**:
-   - 게임 내 6대 동작(**`Idle · Walk · Run · Dodge · Basic attack · Ultimate`**)에서 ① 기본·대시 공격 시 고간 정면 함몰, ② 일상·전투 엉덩이 세로 높이·후면 볼륨 유지, ③ 스타킹/하이레그 절개선 틈새·외곽선 단차, ④ 역광·근접 시 검은 백페이스 얼룩 유무를 육안 확인한 뒤 최종 완료를 판단합니다.
+   - 게임 내 6대 동작(**`Idle · Walk · Run · Dodge · Basic attack · Ultimate`**)과 깊은 눌림이 관찰된 `Dash attack`에서 ① 기본·대시 공격 시 고간 정면 함몰, ② 일상·전투 엉덩이 세로 높이·후면 볼륨 유지, ③ 스타킹/하이레그 절개선 틈새·외곽선 단차, ④ 역광·근접 시 검은 백페이스 얼룩 유무를 육안 확인한 뒤 최종 완료를 판단합니다.
