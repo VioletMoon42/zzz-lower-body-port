@@ -1,0 +1,11 @@
+﻿__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.buf
+*.ib
+*.dds
+*.blend
+*.glb
+*.fbx
+lower_body_audit.json
